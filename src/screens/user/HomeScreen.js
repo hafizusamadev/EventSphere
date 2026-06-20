@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { View, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { BotIcon } from 'lucide-react-native';
 import Header from '../../components/Header';
 import FilterBar from '../../components/FilterBar';
 import EventCard from '../../components/EventCard';
+import HeroSection from '../../components/HeroSection';
 import { useEventStore } from '../../store/useEventStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { eventAgent } from '../../services/aiAgent';
@@ -16,6 +17,9 @@ const HomeScreen = () => {
   const logout = useAuthStore(state => state.logout);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [isAgentLoading, setIsAgentLoading] = useState(false);
+  const [filterY, setFilterY] = useState(400); // Default estimate
+
+  const flatListRef = useRef(null);
 
   useEffect(() => {
     fetchEvents();
@@ -38,33 +42,49 @@ const HomeScreen = () => {
     }
   };
 
+  const handleExplore = () => {
+    flatListRef.current?.scrollToOffset({ offset: filterY, animated: true });
+  };
+
   return (
     <View className="flex-1 bg-gray-900">
       <Header onProfilePress={() => navigation.navigate('UserProfile')} />
-      <FilterBar 
-        selectedCategory={selectedCategory} 
-        onSelectCategory={setSelectedCategory} 
-      />
       
-      {isLoading ? (
-        <ActivityIndicator size="large" color="#3B82F6" className="mt-20" />
-      ) : filteredEvents.length > 0 ? (
-        <FlatList
-          data={filteredEvents}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ padding: 16 }}
-          renderItem={({ item }) => (
+      <FlatList
+        ref={flatListRef}
+        data={filteredEvents}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={{ paddingBottom: 100 }}
+        ListHeaderComponent={
+          <View>
+            <HeroSection onExplorePress={handleExplore} />
+            <View onLayout={(e) => setFilterY(e.nativeEvent.layout.y)}>
+              <FilterBar 
+                selectedCategory={selectedCategory} 
+                onSelectCategory={setSelectedCategory} 
+              />
+            </View>
+            {isLoading && (
+              <ActivityIndicator size="large" color="#3B82F6" className="mt-10 mb-4" />
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          !isLoading ? (
+            <View className="flex-1 justify-center items-center py-20">
+              <Text className="text-gray-400 text-lg">No events found for this category.</Text>
+            </View>
+          ) : null
+        }
+        renderItem={({ item }) => (
+          <View className="px-4">
             <EventCard 
               event={item} 
               onPress={() => navigation.navigate('EventDetail', { event: item })} 
             />
-          )}
-        />
-      ) : (
-        <View className="flex-1 justify-center items-center">
-          <Text className="text-gray-400 text-lg">No events found for this category.</Text>
-        </View>
-      )}
+          </View>
+        )}
+      />
 
       {/* AI Agent Floating Button */}
       <TouchableOpacity 

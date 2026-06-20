@@ -1,29 +1,43 @@
-import React, { useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, SafeAreaView, Animated } from 'react-native';
-import { ChevronLeft, Bell, CheckCircle } from 'lucide-react-native';
+import React, { useEffect, useCallback } from 'react';
+import { View, Text, FlatList, TouchableOpacity, SafeAreaView, Animated } from 'react-native';
+import { ChevronLeft, Bell, CheckCircle, AlertTriangle, RefreshCcw } from 'lucide-react-native';
 import { useNotificationStore } from '../../store/useNotificationStore';
 import { markAllAsRead } from '../../services/notificationService';
 import { useAuthStore } from '../../store/useAuthStore';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-const NotificationScreen = ({ navigation }) => {
-  const { notifications, isLoading, markAsRead, fetchNotifications } = useNotificationStore();
-  const user = useAuthStore(state => state.user);
+// Helper to safely format dates
+const safeFormatDate = (dateString) => {
+  if (!dateString) return 'Unknown date';
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return 'Unknown date';
+    return date.toLocaleString();
+  } catch (error) {
+    return 'Unknown date';
+  }
+};
 
-  useEffect(() => {
-    if (user?.id) {
-      fetchNotifications(user.id);
-    }
-  }, [user]);
+// Skeleton component for loading state
+const SkeletonNotification = () => (
+  <View className="p-4 rounded-xl mb-3 border bg-gray-800/50 border-gray-700/50">
+    <View className="flex-row items-start">
+      <View className="w-10 h-10 rounded-full mr-3 bg-gray-700 animate-pulse" />
+      <View className="flex-1">
+        <View className="flex-row justify-between items-start">
+          <View className="h-5 bg-gray-700 rounded w-3/4 animate-pulse" />
+        </View>
+        <View className="h-4 bg-gray-700 rounded w-full mt-2 animate-pulse" />
+        <View className="h-4 bg-gray-700 rounded w-5/6 mt-1 animate-pulse" />
+        <View className="h-3 bg-gray-700 rounded w-1/4 mt-3 animate-pulse" />
+      </View>
+    </View>
+  </View>
+);
 
-  const handleMarkAllAsRead = async () => {
-    if (user?.id) {
-      await markAllAsRead(user.id);
-      fetchNotifications(user.id);
-    }
-  };
-
-  const renderRightActions = (progress, dragX, item) => {
+const NotificationItem = React.memo(({ item, onMarkAsRead }) => {
+  const renderRightActions = (progress, dragX) => {
     const scale = dragX.interpolate({
       inputRange: [-100, 0],
       outputRange: [1, 0],
@@ -32,7 +46,7 @@ const NotificationScreen = ({ navigation }) => {
 
     return (
       <TouchableOpacity 
-        onPress={() => markAsRead(item.id)}
+        onPress={() => onMarkAsRead(item.id)}
         className="bg-green-500 justify-center items-center w-20 mb-3 rounded-xl ml-3"
       >
         <Animated.View style={{ transform: [{ scale }] }}>
@@ -43,15 +57,17 @@ const NotificationScreen = ({ navigation }) => {
     );
   };
 
-  const renderItem = ({ item }) => (
+  return (
     <Swipeable
-      renderRightActions={!item.is_read ? (progress, dragX) => renderRightActions(progress, dragX, item) : undefined}
-      onSwipeableRightOpen={() => markAsRead(item.id)}
+      renderRightActions={!item.is_read ? renderRightActions : undefined}
+      onSwipeableOpen={() => {
+        if (!item.is_read) onMarkAsRead(item.id);
+      }}
     >
       <TouchableOpacity 
         activeOpacity={0.8}
         onPress={() => {
-          if (!item.is_read) markAsRead(item.id);
+          if (!item.is_read) onMarkAsRead(item.id);
         }}
         className={`p-4 rounded-xl mb-3 border ${item.is_read ? 'bg-gray-800 border-gray-700' : 'bg-gray-800/80 border-blue-500/50'}`}
       >
@@ -69,56 +85,110 @@ const NotificationScreen = ({ navigation }) => {
               )}
             </View>
             <Text className="text-gray-400 text-sm mt-1 leading-5">{item.message}</Text>
-            <Text className="text-gray-500 text-xs mt-2">{new Date(item.created_at).toLocaleString()}</Text>
+            <Text className="text-gray-500 text-xs mt-2">{safeFormatDate(item.created_at)}</Text>
           </View>
         </View>
       </TouchableOpacity>
     </Swipeable>
   );
+});
+
+const NotificationScreen = ({ navigation }) => {
+  const { notifications, isLoading, error, markAsRead, fetchNotifications } = useNotificationStore();
+  const user = useAuthStore(state => state.user);
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchNotifications(user.id);
+    }
+  }, [user?.id]);
+
+  const handleMarkAllAsRead = async () => {
+    if (user?.id) {
+      await markAllAsRead(user.id);
+      fetchNotifications(user.id);
+    }
+  };
+
+  const handleRetry = () => {
+    if (user?.id) {
+      fetchNotifications(user.id);
+    }
+  };
+
+  const renderItem = useCallback(({ item }) => (
+    <NotificationItem item={item} onMarkAsRead={markAsRead} />
+  ), [markAsRead]);
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-900 border-t border-gray-800">
-      {/* Header */}
-      <View className="flex-row items-center justify-between px-4 py-4 border-b border-gray-800">
-        <View className="flex-row items-center">
-          <TouchableOpacity 
-            onPress={() => navigation.goBack()}
-            className="p-2 bg-gray-800 rounded-full mr-3"
-          >
-            <ChevronLeft color="#fff" size={24} />
-          </TouchableOpacity>
-          <Text className="text-white text-xl font-bold">Notifications</Text>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaView className="flex-1 bg-gray-900 border-t border-gray-800">
+        {/* Header */}
+        <View className="flex-row items-center justify-between px-4 py-4 border-b border-gray-800">
+          <View className="flex-row items-center">
+            <TouchableOpacity 
+              onPress={() => navigation.goBack()}
+              className="p-2 bg-gray-800 rounded-full mr-3"
+            >
+              <ChevronLeft color="#fff" size={24} />
+            </TouchableOpacity>
+            <Text className="text-white text-xl font-bold">Notifications</Text>
+          </View>
+          {!isLoading && !error && notifications?.length > 0 && (
+            <TouchableOpacity onPress={handleMarkAllAsRead}>
+              <Text className="text-blue-500 font-bold">Mark all read</Text>
+            </TouchableOpacity>
+          )}
         </View>
-        <TouchableOpacity onPress={handleMarkAllAsRead}>
-          <Text className="text-blue-500 font-bold">Mark all read</Text>
-        </TouchableOpacity>
-      </View>
 
-      {/* Main Content */}
-      <View className="p-4 flex-1">
-        {isLoading ? (
-          <ActivityIndicator size="large" color="#3B82F6" className="mt-10" />
-        ) : (
-          <FlatList
-            data={notifications}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id.toString()}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View className="items-center justify-center mt-20">
-                <View className="w-16 h-16 rounded-full bg-gray-800 justify-center items-center mb-4">
-                  <Bell size={32} color="#4B5563" />
-                </View>
-                <Text className="text-white font-bold text-lg">No Notifications Yet</Text>
-                <Text className="text-gray-500 text-center mt-2 px-8">
-                  When you get updates about events, they'll show up here.
-                </Text>
+        {/* Main Content */}
+        <View className="p-4 flex-1">
+          {isLoading ? (
+            <View>
+              {[1, 2, 3, 4, 5].map(key => <SkeletonNotification key={key} />)}
+            </View>
+          ) : error ? (
+            <View className="items-center justify-center mt-20 flex-1">
+              <View className="w-16 h-16 rounded-full bg-red-500/10 justify-center items-center mb-4">
+                <AlertTriangle size={32} color="#EF4444" />
               </View>
-            }
-          />
-        )}
-      </View>
-    </SafeAreaView>
+              <Text className="text-white font-bold text-lg mb-2">Unable to load notifications</Text>
+              <Text className="text-gray-400 text-center px-8 mb-6">
+                We couldn't reach the server. Please check your connection and try again.
+              </Text>
+              <TouchableOpacity 
+                onPress={handleRetry}
+                className="flex-row items-center bg-blue-600 px-6 py-3 rounded-full"
+              >
+                <RefreshCcw size={18} color="#FFF" className="mr-2" />
+                <Text className="text-white font-bold ml-2">Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <FlatList
+              data={notifications}
+              renderItem={renderItem}
+              keyExtractor={(item) => item?.id ? item.id.toString() : Math.random().toString()}
+              showsVerticalScrollIndicator={false}
+              initialNumToRender={10}
+              maxToRenderPerBatch={10}
+              windowSize={5}
+              ListEmptyComponent={
+                <View className="items-center justify-center mt-20">
+                  <View className="w-16 h-16 rounded-full bg-gray-800 justify-center items-center mb-4">
+                    <Bell size={32} color="#4B5563" />
+                  </View>
+                  <Text className="text-white font-bold text-lg">No Notifications Yet</Text>
+                  <Text className="text-gray-500 text-center mt-2 px-8">
+                    When you get updates about events, they'll show up here.
+                  </Text>
+                </View>
+              }
+            />
+          )}
+        </View>
+      </SafeAreaView>
+    </GestureHandlerRootView>
   );
 };
 

@@ -1,32 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Platform, SafeAreaView, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
+import { decode } from 'base64-arraybuffer';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'lucide-react-native';
-import { decode } from 'base64-arraybuffer';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { supabase } from '../../services/supabaseClient';
-import { createEvent, getEvents } from '../../services/eventService';
-import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
+import { createEvent, getEvents } from '../../services/eventService';
+import { supabase } from '../../services/supabaseClient';
 import { useAuthStore } from '../../store/useAuthStore';
 
 // Default predefined categories in case the DB is completely empty
-const DEFAULT_CATEGORIES = ['Tech Workshops', 'Hackathons', 'College Events', 'Birthday Events', 'Conferences', 'Social Gatherings'];
+const DEFAULT_CATEGORIES = ['Tech Workshops', 'Hackathons', 'College Events', 'Conferences', 'Social Gatherings', 'Tech Talks'];
 
 const AddEvent = ({ navigation }) => {
   const user = useAuthStore(state => state.user);
-  
+
   const [formData, setFormData] = useState({
-    title: '', description: '', category: 'Tech Workshops', 
+    title: '', description: '', category: 'Tech Workshops',
     date: new Date(), location: '', price: '0', available_seats: '100', image_url: ''
   });
-  
+
   const [loading, setLoading] = useState(false);
   const [imgUploading, setImgUploading] = useState(false);
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
-  
+
   const [showDatePicker, setShowDatePicker] = useState(Platform.OS === 'ios');
   const [showTimePicker, setShowTimePicker] = useState(false);
 
@@ -61,7 +61,7 @@ const AddEvent = ({ navigation }) => {
 
     const { error } = await createEvent(eventPayload);
     setLoading(false);
-    
+
     if (error) {
       alert(error.message);
     } else {
@@ -91,9 +91,9 @@ const AddEvent = ({ navigation }) => {
 
       const { data, error: uploadError } = await supabase.storage
         .from('event_images')
-        .upload(filePath, decode(imgAsset.base64), { 
+        .upload(filePath, decode(imgAsset.base64), {
           contentType: 'image/jpeg',
-          upsert: true 
+          upsert: true
         });
 
       if (uploadError) throw uploadError;
@@ -115,7 +115,7 @@ const AddEvent = ({ navigation }) => {
     if (Platform.OS === 'android') setShowDatePicker(false);
     if (selectedDate) setFormData({ ...formData, date: selectedDate });
   };
-  
+
   const onTimeChange = (event, selectedTime) => {
     if (Platform.OS === 'android') setShowTimePicker(false);
     if (selectedTime) {
@@ -130,18 +130,18 @@ const AddEvent = ({ navigation }) => {
     <SafeAreaView className="flex-1 bg-gray-900 border-t border-gray-800">
       <ScrollView contentContainerStyle={{ padding: 24 }}>
         <Text className="text-white text-2xl font-bold mb-6">Create New Event</Text>
-        
+
         {/* Basic Fields */}
-        <Input label="Event Title" placeholder="E.g., Global React Conference" value={formData.title} onChangeText={(text) => setFormData({...formData, title: text})} />
-        <Input label="Description" placeholder="Detailed event description" multiline numberOfLines={4} value={formData.description} onChangeText={(text) => setFormData({...formData, description: text})} />
-        
+        <Input label="Event Title" placeholder="E.g., Global React Conference" value={formData.title} onChangeText={(text) => setFormData({ ...formData, title: text })} />
+        <Input label="Description" placeholder="Detailed event description" multiline numberOfLines={4} value={formData.description} onChangeText={(text) => setFormData({ ...formData, description: text })} />
+
         {/* Category Dropdown */}
         <View className="mb-4">
           <Text className="text-gray-400 text-xs mb-1 uppercase tracking-wider font-semibold">Category</Text>
           <View className="bg-gray-800 border-2 border-gray-700 rounded-xl overflow-hidden">
             <Picker
               selectedValue={formData.category}
-              onValueChange={(itemValue) => setFormData({...formData, category: itemValue})}
+              onValueChange={(itemValue) => setFormData({ ...formData, category: itemValue })}
               style={{ color: '#fff' }}
               dropdownIconColor="#fff"
             >
@@ -155,70 +155,70 @@ const AddEvent = ({ navigation }) => {
         {/* Date / Time Pickers */}
         <View className="mb-6 flex-row space-x-4">
           <View className="flex-1">
-             <Text className="text-gray-400 text-xs mb-2 uppercase tracking-wider font-semibold">Event Date</Text>
-             {Platform.OS === 'android' ? (
-                <Button title={formData.date.toLocaleDateString()} type="secondary" onPress={() => setShowDatePicker(true)} />
-             ) : null}
-             {(showDatePicker || Platform.OS === 'ios') && (
-               <View className="bg-gray-800 rounded-lg self-start">
-                 <DateTimePicker
-                   value={formData.date}
-                   mode="date"
-                   display="default"
-                   themeVariant="dark"
-                   onChange={onDateChange}
-                 />
-               </View>
-             )}
+            <Text className="text-gray-400 text-xs mb-2 uppercase tracking-wider font-semibold">Event Date</Text>
+            {Platform.OS === 'android' ? (
+              <Button title={formData.date.toLocaleDateString()} type="secondary" onPress={() => setShowDatePicker(true)} />
+            ) : null}
+            {(showDatePicker || Platform.OS === 'ios') && (
+              <View className="bg-gray-800 rounded-lg self-start">
+                <DateTimePicker
+                  value={formData.date}
+                  mode="date"
+                  display="default"
+                  themeVariant="dark"
+                  onChange={onDateChange}
+                />
+              </View>
+            )}
           </View>
 
           <View className="flex-1">
-             <Text className="text-gray-400 text-xs mb-2 uppercase tracking-wider font-semibold">Time</Text>
-             {Platform.OS === 'android' ? (
-                <Button title={formData.date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} type="secondary" onPress={() => setShowTimePicker(true)} />
-             ) : null}
-             {(showTimePicker || Platform.OS === 'ios') && (
-               <View className="bg-gray-800 rounded-lg self-start">
-                 <DateTimePicker
-                   value={formData.date}
-                   mode="time"
-                   display="default"
-                   themeVariant="dark"
-                   onChange={onTimeChange}
-                 />
-               </View>
-             )}
+            <Text className="text-gray-400 text-xs mb-2 uppercase tracking-wider font-semibold">Time</Text>
+            {Platform.OS === 'android' ? (
+              <Button title={formData.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} type="secondary" onPress={() => setShowTimePicker(true)} />
+            ) : null}
+            {(showTimePicker || Platform.OS === 'ios') && (
+              <View className="bg-gray-800 rounded-lg self-start">
+                <DateTimePicker
+                  value={formData.date}
+                  mode="time"
+                  display="default"
+                  themeVariant="dark"
+                  onChange={onTimeChange}
+                />
+              </View>
+            )}
           </View>
         </View>
-        
-        <Input label="Location" placeholder="Online or Physical Address" value={formData.location} onChangeText={(text) => setFormData({...formData, location: text})} />
-        
+
+        <Input label="Location" placeholder="Online or Physical Address" value={formData.location} onChangeText={(text) => setFormData({ ...formData, location: text })} />
+
         <View className="flex-row justify-between space-x-4">
           <View className="flex-1">
-            <Input label="Price ($)" placeholder="0.00" keyboardType="numeric" value={formData.price} onChangeText={(text) => setFormData({...formData, price: text})} />
+            <Input label="Price ($)" placeholder="0.00" keyboardType="numeric" value={formData.price} onChangeText={(text) => setFormData({ ...formData, price: text })} />
           </View>
           <View className="flex-1">
-            <Input label="Available Seats" placeholder="100" keyboardType="numeric" value={formData.available_seats} onChangeText={(text) => setFormData({...formData, available_seats: text})} />
+            <Input label="Available Seats" placeholder="100" keyboardType="numeric" value={formData.available_seats} onChangeText={(text) => setFormData({ ...formData, available_seats: text })} />
           </View>
         </View>
-        
+
         {/* Native Image Upload */}
         <View className="mb-6 mt-2">
           <Text className="text-gray-400 text-xs mb-2 uppercase tracking-wider font-semibold">Promotional Image</Text>
-          <TouchableOpacity 
-            onPress={pickImage} 
+          <TouchableOpacity
+            onPress={pickImage}
             className="w-full h-40 bg-gray-800 rounded-xl justify-center items-center border-2 border-dashed border-gray-700 overflow-hidden"
           >
-             {formData.image_url ? (
-               <Image source={{ uri: formData.image_url }} className="w-full h-full object-cover opacity-80" />
-             ) : imgUploading ? (
-               <ActivityIndicator color="#3B82F6" />
-             ) : (
-               <>
-                 <Camera color="#9CA3AF" size={32} />
-                 <Text className="text-gray-400 mt-2 font-medium">Tap to Upload Image</Text>
-               </>
-             )}
+            {formData.image_url ? (
+              <Image source={{ uri: formData.image_url }} className="w-full h-full object-cover opacity-80" />
+            ) : imgUploading ? (
+              <ActivityIndicator color="#3B82F6" />
+            ) : (
+              <>
+                <Camera color="#9CA3AF" size={32} />
+                <Text className="text-gray-400 mt-2 font-medium">Tap to Upload Image</Text>
+              </>
+            )}
           </TouchableOpacity>
         </View>
 
