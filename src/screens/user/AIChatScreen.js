@@ -1,6 +1,6 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Bot, CheckCircle2, ChevronLeft, Send, User } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View, Keyboard } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../services/supabaseClient';
@@ -22,20 +22,28 @@ export default function AIChatScreen() {
   const insets = useSafeAreaInsets();
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  useEffect(() => {
-    const showSubscription = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      () => setKeyboardVisible(true)
-    );
-    const hideSubscription = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => setKeyboardVisible(false)
-    );
-    return () => {
-      showSubscription.remove();
-      hideSubscription.remove();
-    };
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const showSubscription = Keyboard.addListener(
+        Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+        () => {
+          setKeyboardVisible(true);
+          setTimeout(() => {
+            flatListRef.current?.scrollToEnd({ animated: true });
+          }, 80);
+        }
+      );
+      const hideSubscription = Keyboard.addListener(
+        Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+        () => setKeyboardVisible(false)
+      );
+      return () => {
+        showSubscription.remove();
+        hideSubscription.remove();
+        setKeyboardVisible(false);
+      };
+    }, [])
+  );
 
   // 1. Fetch Events & Bookings to build the Context
   useEffect(() => {
@@ -296,8 +304,11 @@ User Booking History: ${JSON.stringify(eventContext?.userHistory || [])}`;
         >
           <View className="flex-row items-center bg-gray-50 rounded-full border border-gray-200 px-4 py-1">
             <TextInput
-              className="flex-1 h-10 text-gray-800"
+              className="flex-1 h-10"
+              style={{ color: '#000000' }}
               placeholder="Ask about events, recommendations..."
+              placeholderTextColor="#808080"
+              selectionColor="#4f46e5"
               value={inputMessage}
               onChangeText={setInputMessage}
               multiline
