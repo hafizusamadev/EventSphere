@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, ScrollView, Animated, Modal } from 'react-native';
+import { View, Text, Image, ScrollView, Animated, Modal, Linking, Alert } from 'react-native';
 import { CalendarIcon, MapPinIcon, UsersIcon, ChevronLeft } from 'lucide-react-native';
 import { TouchableOpacity } from 'react-native';
 import { bookEvent, getUserBookings } from '../../services/bookingService';
 import { useAuthStore } from '../../store/useAuthStore';
 import Button from '../../components/common/Button';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const EventDetail = ({ route, navigation }) => {
   const { event } = route.params;
@@ -12,6 +13,7 @@ const EventDetail = ({ route, navigation }) => {
   const [booking, setBooking] = useState(false);
   const [booked, setBooked] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (user) {
@@ -44,9 +46,23 @@ const EventDetail = ({ route, navigation }) => {
     }
   };
 
+  const handleOpenWebsite = async () => {
+    if (!event.website) return;
+    try {
+      const supported = await Linking.canOpenURL(event.website);
+      if (supported) {
+        await Linking.openURL(event.website);
+      } else {
+        Alert.alert("Invalid URL", "Cannot open the website link provided.");
+      }
+    } catch (error) {
+      Alert.alert("Error", "An unexpected error occurred while trying to open the website.");
+    }
+  };
+
   return (
     <View className="flex-1 bg-gray-900">
-      <ScrollView className="flex-1">
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: insets.bottom > 0 ? insets.bottom + 80 : 96 }}>
         <View className="relative">
           <Image 
             source={{ uri: event.image_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=1000' }} 
@@ -102,6 +118,16 @@ const EventDetail = ({ route, navigation }) => {
             </View>
           </View>
 
+          {event.website ? (
+            <View className="mb-6">
+              <Button 
+                title="Visit Official Website" 
+                onPress={handleOpenWebsite} 
+                type="secondary"
+              />
+            </View>
+          ) : null}
+
           <Text className="text-white text-xl font-bold mb-3">About this event</Text>
           <Text className="text-gray-400 leading-relaxed text-base mb-8">
             {event.description || "No description provided for this event."}
@@ -111,7 +137,10 @@ const EventDetail = ({ route, navigation }) => {
       </ScrollView>
 
       {/* Sticky Bottom Bar */}
-      <View className="absolute bottom-0 left-0 right-0 p-4 bg-gray-900 border-t border-gray-800">
+      <View 
+        style={{ paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 16 }}
+        className="absolute bottom-0 left-0 right-0 p-4 bg-gray-900 border-t border-gray-800"
+      >
         <Button 
           title={booked ? "Event Already Booked" : "Book Now"} 
           onPress={handleBook}

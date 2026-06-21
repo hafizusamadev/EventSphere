@@ -139,9 +139,9 @@ const HeroSection = ({ onExplorePress }) => {
             </View>
 
             <View className="flex-row space-x-3">
-              <TouchableOpacity 
+              <TouchableOpacity
                 className="flex-1 bg-blue-500 flex-row justify-center items-center py-3 rounded-xl shadow-lg"
-                onPress={onExplorePress} 
+                onPress={onExplorePress}
               >
                 <Text className="text-white font-bold text-base mr-2">Explore</Text>
                 <ArrowRight size={18} color="#fff" />
@@ -219,7 +219,7 @@ const HeroSection = ({ onExplorePress }) => {
                 </View>
 
                 <View className="bg-white px-4 py-2 rounded-full shadow-lg">
-                  <Text className="text-gray-900 font-bold text-sm">Register</Text>
+                  <Text className="text-gray-900 font-bold text-sm">Trending Events</Text>
                 </View>
               </View>
             </LinearGradient>

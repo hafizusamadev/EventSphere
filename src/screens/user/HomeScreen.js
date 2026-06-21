@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { View, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { BotIcon } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Header from '../../components/Header';
 import FilterBar from '../../components/FilterBar';
 import EventCard from '../../components/EventCard';
@@ -20,6 +21,7 @@ const HomeScreen = () => {
   const [filterY, setFilterY] = useState(400); // Default estimate
 
   const flatListRef = useRef(null);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     fetchEvents();
@@ -54,7 +56,7 @@ const HomeScreen = () => {
         ref={flatListRef}
         data={filteredEvents}
         keyExtractor={(item) => item.id.toString()}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
         ListHeaderComponent={
           <View>
             <HeroSection onExplorePress={handleExplore} />
@@ -89,8 +91,14 @@ const HomeScreen = () => {
       {/* AI Agent Floating Button */}
       <TouchableOpacity 
         onPress={() => navigation.navigate('AIChat')}
-        className="absolute bottom-6 right-6 bg-indigo-600 w-16 h-16 rounded-full justify-center items-center shadow-lg border border-indigo-400"
-        style={{ shadowColor: '#4f46e5', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.5, shadowRadius: 8 }}
+        className="absolute right-6 bg-indigo-600 w-16 h-16 rounded-full justify-center items-center shadow-lg border border-indigo-400"
+        style={{ 
+          shadowColor: '#4f46e5', 
+          shadowOffset: { width: 0, height: 4 }, 
+          shadowOpacity: 0.5, 
+          shadowRadius: 8,
+          bottom: insets.bottom > 0 ? insets.bottom + 16 : 24
+        }}
       >
         <BotIcon size={28} color="#fff" />
       </TouchableOpacity>

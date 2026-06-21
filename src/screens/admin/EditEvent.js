@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Platform, SafeAreaView, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Platform, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import * as ImagePicker from 'expo-image-picker';
@@ -25,6 +26,7 @@ const EditEvent = ({ route, navigation }) => {
     category: event.category || 'Tech Workshops', 
     date: event.date ? new Date(event.date) : new Date(), 
     location: event.location || '', 
+    website: event.website || '', 
     price: event.price !== undefined ? event.price.toString() : '0', 
     available_seats: event.available_seats !== undefined ? event.available_seats.toString() : '100', 
     image_url: event.image_url || ''
@@ -201,6 +203,7 @@ const EditEvent = ({ route, navigation }) => {
         </View>
         
         <Input label="Location" placeholder="Online or Physical Address" value={formData.location} onChangeText={(text) => setFormData({...formData, location: text})} />
+        <Input label="Website URL (Optional)" placeholder="https://example.com" value={formData.website} onChangeText={(text) => setFormData({...formData, website: text})} keyboardType="url" autoCapitalize="none" />
         
         <View className="flex-row justify-between space-x-4">
           <View className="flex-1">

@@ -5,11 +5,13 @@ import { supabase } from '../services/supabaseClient';
 import { useNavigation } from '@react-navigation/native';
 import { useAuthStore } from '../store/useAuthStore';
 import { useNotificationStore } from '../store/useNotificationStore';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const Header = ({ title = "EventSphere", onProfilePress }) => {
   const user = useAuthStore((state) => state.user);
   const navigation = useNavigation();
   const { unreadCount, fetchNotifications, subscribeToNotifications } = useNotificationStore();
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (user?.id) {
@@ -22,7 +24,10 @@ const Header = ({ title = "EventSphere", onProfilePress }) => {
   }, [user?.id]);
 
   return (
-    <View className="flex-row justify-between items-center py-4 px-6 bg-gray-900 border-b border-gray-800">
+    <View 
+      style={{ paddingTop: Math.max(insets.top, 16) }}
+      className="flex-row justify-between items-center pb-4 px-6 bg-gray-900 border-b border-gray-800"
+    >
       <View>
         <Text className="text-blue-500 font-extrabold text-2xl tracking-tighter">{title}</Text>
         <Text className="text-gray-400 text-xs mt-1">Hello, {user?.user_metadata?.name || 'User'} 👋</Text>

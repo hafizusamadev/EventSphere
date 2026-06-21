@@ -9,7 +9,7 @@ const hackathons = [
   {
     "title": "Band of Agents Hackathon",
     "category": "Hackathon",
-    "shortDescription": "Build enterprise-grade multi-agent AI systems where agents communicate, coordinate, exchange context, and automate complex workflows. Focus on Agentic AI, orchestration, and enterprise automation. Official Link: https://lablab.ai/ai-hackathons/band-of-agents-hackathon",
+    "shortDescription": "Build enterprise-grade multi-agent AI systems where agents communicate, coordinate, exchange context, and automate complex workflows. Focus on Agentic AI, orchestration, and enterprise automation.",
     "eventDate": "2026-06-12",
     "endDate": "2026-06-19",
     "time": "Online Build Phase (7 Days)",
@@ -17,21 +17,21 @@ const hackathons = [
     "venue": "LabLab AI Platform & Discord",
     "price": "Free",
     "prizePool": "$10,000+",
-    "availableSeats": 5000,
+    "availableSeats": 1293,
     "organizer": "LabLab AI",
+    "website": "https://lablab.ai/ai-hackathons/band-of-agents-hackathon",
     "tags": [
       "AI",
       "Multi-Agent Systems",
       "Agentic AI",
       "Enterprise AI",
       "Automation"
-    ],
-    "registrationLink": "https://lablab.ai/ai-hackathons/band-of-agents-hackathon"
+    ]
   },
   {
     "title": "Authorized to Act: Auth0 for AI Agents",
     "category": "Hackathon",
-    "shortDescription": "Build secure AI agents using Auth0 for AI Agents and Token Vault. Create autonomous AI applications with authentication, authorization, OAuth integration, and secure API access. Official Link: https://authorizedtoact.devpost.com",
+    "shortDescription": "Build secure AI agents using Auth0 for AI Agents and Token Vault. Create autonomous AI applications with authentication, authorization, OAuth integration, and secure API access.",
     "eventDate": "2026-03-02",
     "endDate": "2026-04-06",
     "time": "Online",
@@ -41,19 +41,19 @@ const hackathons = [
     "prizePool": "$10,000",
     "availableSeats": 3000,
     "organizer": "Auth0 & Devpost",
+    "website": "https://authorizedtoact.devpost.com",
     "tags": [
       "AI Agents",
       "Security",
       "Authentication",
       "OAuth",
       "Generative AI"
-    ],
-    "registrationLink": "https://authorizedtoact.devpost.com"
+    ]
   },
   {
     "title": "AMD Developer Hackathon ACT II",
     "category": "Hackathon",
-    "shortDescription": "Build cutting-edge AI applications using AMD Developer Cloud, AMD Instinct MI300X GPUs, ROCm, multimodal AI models, and agentic AI workflows. Participants receive cloud credits and mentorship. Official Link: https://lablab.ai/ai-hackathons",
+    "shortDescription": "Build cutting-edge AI applications using AMD Developer Cloud, AMD Instinct GPUs, ROCm, multimodal AI models, and agentic AI workflows. Participants receive cloud credits and mentorship.",
     "eventDate": "2026-07-06",
     "endDate": "2026-07-11",
     "time": "6 Days",
@@ -63,6 +63,7 @@ const hackathons = [
     "prizePool": "$20,000+",
     "availableSeats": 7000,
     "organizer": "AMD & LabLab AI",
+    "website": "https://lablab.ai/ai-hackathons",
     "tags": [
       "AMD",
       "Generative AI",
@@ -70,13 +71,12 @@ const hackathons = [
       "Cloud Computing",
       "Multimodal AI",
       "LLMs"
-    ],
-    "registrationLink": "https://lablab.ai/ai-hackathons"
+    ]
   },
   {
     "title": "USAII Global AI Hackathon 2026",
     "category": "Hackathon",
-    "shortDescription": "Global AI innovation challenge focused on solving real-world problems using Generative AI, Machine Learning, NLP, Computer Vision, and intelligent automation solutions. Official Link: https://usaii-global-ai-hackathon-2026.devpost.com",
+    "shortDescription": "Global AI innovation challenge focused on solving real-world problems using Generative AI, Machine Learning, NLP, Computer Vision, and intelligent automation solutions.",
     "eventDate": "2026-08-15",
     "endDate": "2026-09-15",
     "time": "Online",
@@ -86,14 +86,14 @@ const hackathons = [
     "prizePool": "$15,000+",
     "availableSeats": 5000,
     "organizer": "USAII",
+    "website": "https://usaii-global-ai-hackathon-2026.devpost.com",
     "tags": [
       "Artificial Intelligence",
       "Machine Learning",
       "NLP",
       "Computer Vision",
       "Generative AI"
-    ],
-    "registrationLink": "https://usaii-global-ai-hackathon-2026.devpost.com"
+    ]
   }
 ];
 
@@ -145,6 +145,7 @@ async function seed() {
       price: hackathon.price.toLowerCase() === 'free' ? 0 : parseFloat(hackathon.price) || 0,
       available_seats: hackathon.availableSeats,
       image_url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=2000&auto=format&fit=crop', // default hackathon image
+      website: hackathon.website,
       created_by: authData.user.id
     };
     

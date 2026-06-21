@@ -4,7 +4,8 @@ import { decode } from 'base64-arraybuffer';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -20,7 +21,7 @@ const AddEvent = ({ navigation }) => {
 
   const [formData, setFormData] = useState({
     title: '', description: '', category: 'Tech Workshops',
-    date: new Date(), location: '', price: '0', available_seats: '100', image_url: ''
+    date: new Date(), location: '', website: '', price: '0', available_seats: '100', image_url: ''
   });
 
   const [loading, setLoading] = useState(false);
@@ -192,6 +193,7 @@ const AddEvent = ({ navigation }) => {
         </View>
 
         <Input label="Location" placeholder="Online or Physical Address" value={formData.location} onChangeText={(text) => setFormData({ ...formData, location: text })} />
+        <Input label="Website URL (Optional)" placeholder="https://example.com" value={formData.website} onChangeText={(text) => setFormData({ ...formData, website: text })} keyboardType="url" autoCapitalize="none" />
 
         <View className="flex-row justify-between space-x-4">
           <View className="flex-1">

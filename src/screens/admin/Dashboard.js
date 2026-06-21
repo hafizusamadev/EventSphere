@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, RefreshControl, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { CalendarPlusIcon, Trash2Icon, UserCheck, UserX, PencilIcon, Users } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Header from '../../components/Header';
 import { useEventStore } from '../../store/useEventStore';
 import { deleteEvent } from '../../services/eventService';
@@ -21,6 +22,7 @@ const Dashboard = () => {
   const [usersLoading, setUsersLoading] = useState(false);
   const [allBookings, setAllBookings] = useState([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (activeTab === 'events') {
@@ -249,6 +251,7 @@ const Dashboard = () => {
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               refreshControl={<RefreshControl refreshing={isLoading} onRefresh={fetchEvents} tintColor="#3B82F6" />}
+              contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
               ListEmptyComponent={
                 <View className="items-center justify-center mt-20">
                   <Text className="text-gray-400">No events found. Start creating!</Text>
@@ -268,6 +271,7 @@ const Dashboard = () => {
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               refreshControl={<RefreshControl refreshing={usersLoading} onRefresh={loadUsers} tintColor="#3B82F6" />}
+              contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
               ListEmptyComponent={
                 <View className="items-center justify-center mt-20">
                   <Text className="text-gray-400">No users found.</Text>
@@ -287,6 +291,7 @@ const Dashboard = () => {
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               refreshControl={<RefreshControl refreshing={bookingsLoading} onRefresh={loadAllBookings} tintColor="#3B82F6" />}
+              contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
               ListEmptyComponent={
                 <View className="items-center justify-center mt-20">
                   <Text className="text-gray-400">No bookings found.</Text>

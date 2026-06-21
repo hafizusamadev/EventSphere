@@ -1,5 +1,6 @@
 import React, { useEffect, useCallback } from 'react';
-import { View, Text, FlatList, TouchableOpacity, SafeAreaView, Animated } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, Animated } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Bell, CheckCircle, AlertTriangle, RefreshCcw } from 'lucide-react-native';
 import { useNotificationStore } from '../../store/useNotificationStore';
 import { markAllAsRead } from '../../services/notificationService';

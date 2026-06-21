@@ -1,8 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { Bot, CheckCircle2, ChevronLeft, Send, User } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View, Keyboard } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../services/supabaseClient';
 import { useAuthStore } from '../../store/useAuthStore';
 
@@ -19,6 +19,23 @@ export default function AIChatScreen() {
   const { user } = useAuthStore();
   const navigation = useNavigation();
   const flatListRef = useRef(null);
+  const insets = useSafeAreaInsets();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const hideSubscription = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   // 1. Fetch Events & Bookings to build the Context
   useEffect(() => {
@@ -236,60 +253,66 @@ User Booking History: ${JSON.stringify(eventContext?.userHistory || [])}`;
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <View className="bg-white px-4 py-3 flex-row items-center border-b border-gray-100 shadow-sm">
-        <TouchableOpacity onPress={() => navigation.goBack()} className="mr-3 p-1">
-          <ChevronLeft size={24} color="#1f2937" />
-        </TouchableOpacity>
-        <View className="flex-1">
-          <Text className="text-lg font-bold text-gray-900">AI Concierge</Text>
-          <Text className="text-xs text-green-500 font-medium">Online</Text>
-        </View>
-      </View>
-
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        keyExtractor={item => item.id}
-        renderItem={renderMessage}
-        contentContainerStyle={{ padding: 16, paddingBottom: 20 }}
-        showsVerticalScrollIndicator={false}
-        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-      />
-
-      {isTyping && (
-        <View className="px-4 pb-2 flex-row items-center">
-          <View className="flex-row space-x-1 mr-2">
-            <View className="w-2 h-2 rounded-full bg-indigo-400" />
-            <View className="w-2 h-2 rounded-full bg-indigo-400" />
-            <View className="w-2 h-2 rounded-full bg-indigo-400" />
-          </View>
-          <Text className="text-gray-400 text-xs italic">AI is typing...</Text>
-        </View>
-      )}
-
+    <View className="flex-1 bg-gray-50" style={{ paddingTop: insets.top }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="bg-white p-3 border-t border-gray-100"
+        className="flex-1"
+        keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
       >
-        <View className="flex-row items-center bg-gray-50 rounded-full border border-gray-200 px-4 py-1">
-          <TextInput
-            className="flex-1 h-10 text-gray-800"
-            placeholder="Ask about events, recommendations..."
-            value={inputMessage}
-            onChangeText={setInputMessage}
-            multiline
-            maxLength={500}
-          />
-          <TouchableOpacity
-            onPress={handleSend}
-            disabled={!inputMessage.trim() || isTyping}
-            className={`w-10 h-10 rounded-full items-center justify-center ${inputMessage.trim() ? 'bg-indigo-600' : 'bg-gray-300'}`}
-          >
-            <Send size={18} color="#fff" />
+        <View className="bg-white px-4 py-3 flex-row items-center border-b border-gray-100 shadow-sm">
+          <TouchableOpacity onPress={() => navigation.goBack()} className="mr-3 p-1">
+            <ChevronLeft size={24} color="#1f2937" />
           </TouchableOpacity>
+          <View className="flex-1">
+            <Text className="text-lg font-bold text-gray-900">AI Concierge</Text>
+            <Text className="text-xs text-green-500 font-medium">Online</Text>
+          </View>
+        </View>
+
+        <FlatList
+          ref={flatListRef}
+          data={messages}
+          keyExtractor={item => item.id}
+          renderItem={renderMessage}
+          contentContainerStyle={{ padding: 16, paddingBottom: 20 }}
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+        />
+
+        {isTyping && (
+          <View className="px-4 pb-2 flex-row items-center">
+            <View className="flex-row space-x-1 mr-2">
+              <View className="w-2 h-2 rounded-full bg-indigo-400" />
+              <View className="w-2 h-2 rounded-full bg-indigo-400" />
+              <View className="w-2 h-2 rounded-full bg-indigo-400" />
+            </View>
+            <Text className="text-gray-400 text-xs italic">AI is typing...</Text>
+          </View>
+        )}
+
+        <View 
+          className="bg-white p-3 border-t border-gray-100"
+          style={{ paddingBottom: keyboardVisible ? 12 : Math.max(insets.bottom, 12) }}
+        >
+          <View className="flex-row items-center bg-gray-50 rounded-full border border-gray-200 px-4 py-1">
+            <TextInput
+              className="flex-1 h-10 text-gray-800"
+              placeholder="Ask about events, recommendations..."
+              value={inputMessage}
+              onChangeText={setInputMessage}
+              multiline
+              maxLength={500}
+            />
+            <TouchableOpacity
+              onPress={handleSend}
+              disabled={!inputMessage.trim() || isTyping}
+              className={`w-10 h-10 rounded-full items-center justify-center ${inputMessage.trim() ? 'bg-indigo-600' : 'bg-gray-300'}`}
+            >
+              <Send size={18} color="#fff" />
+            </TouchableOpacity>
+          </View>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

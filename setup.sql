@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS public.events (
   price numeric DEFAULT 0,
   available_seats integer DEFAULT 0,
   image_url text,
+  website text,
   created_by uuid REFERENCES public.users(id) ON DELETE CASCADE,
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
